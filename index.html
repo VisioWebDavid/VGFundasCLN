@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> VG Fundas CLN — Fundas & Accesorios</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(6px); }
+  .modal-bg { background: rgba(0,0,0,0.6); }
+  .active-filter { background-color: #A3E635; color: #111827; }
+  .thumb { width: 50px; height: 50px; object-fit: cover; border: 2px solid transparent; cursor: pointer; }
+  .thumb.active { border-color: #A3E635; }
+
+  /* Ticket */
+  #ticketOverlay { position: fixed; inset:0; display:none; justify-content:center; align-items:center; background: rgba(0,0,0,0.5); z-index:60; }
+  #ticket { background: #111827; padding:20px; border-radius:10px; max-width:400px; width:90%; position:relative; color:#f1f1f1; font-family:monospace; }
+  #ticketClose { position:absolute; top:5px; right:10px; cursor:pointer; font-weight:bold; font-size:18px; }
+
+  /* Paquetes y productos */
+  .package-img { width: 100%; height: 160px; object-fit: contain; border-radius:6px; cursor:pointer; }
+  .product-img { width: 100%; height:120px; object-fit: contain; border-radius:6px; }
+</style>
+</head>
+<body class="bg-neutral-900 text-slate-100">
+
+<!-- HEADER -->
+<header class="fixed w-full z-40 top-0 glass border-b border-neutral-800">
+  <div class="max-w-6xl mx-auto flex items-center justify-between p-4">
+    <div class="flex items-center gap-3">
+      <img src="https://i.postimg.cc/QdwVjfMq/AIRPODS-2.jpg" alt="logo" class="w-12 h-12 object-cover rounded-md border border-neutral-700">
+      <div>
+        <h1 class="font-extrabold text-lg leading-none">VG Fundas CLN</h1>
+        <p class="text-xs text-neutral-400 -mt-1">Fundas • Audífonos • Cristales — Mayoreo</p>
+      </div>
+    </div>
+    <nav class="hidden md:flex gap-6 items-center text-sm">
+      <a href="#productos" class="hover:text-lime-400">Productos</a>
+      <a href="#paquetes" class="hover:text-lime-400">Paquetes</a>
+      <a href="#pedidos" class="hover:text-lime-400">Pedidos</a>
+      <a href="#contacto" class="hover:text-lime-400">Contacto</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <button id="cartToggle" class="px-3 py-2 rounded-md bg-lime-500 text-neutral-900 font-semibold shadow">Carrito <span id="cartCount" class="ml-2 bg-neutral-900 text-xs px-2 rounded-full">0</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="pt-28 max-w-6xl mx-auto px-4 pb-24">
+
+  <!-- HERO -->
+  <section class="grid md:grid-cols-2 gap-6 items-center mb-8">
+    <div>
+      <h2 class="text-4xl font-extrabold mb-3">Pato Mayorista — Tu mejor opción para emprender</h2>
+      <p class="text-neutral-300 mb-4">Promos de mayoreo: fundas, AirPods Pro 2, MagSafe y cristales. Paquetes listos para vender o revender — precios bajos y envío a todo México.</p>
+      <ul class="space-y-2 text-sm text-neutral-300">
+        <li>✅ Atención por WhatsApp</li>
+        <li>✅ Envíos a todo México</li>
+        <li>✅ Promos por piezas para revender</li>
+      </ul>
+      <div class="mt-6 flex gap-3">
+        <a href="#productos" class="px-4 py-3 bg-lime-500 text-neutral-900 rounded-md font-semibold">Ver productos</a>
+        <a href="#paquetes" class="px-4 py-3 border border-neutral-700 rounded-md text-neutral-300">Ver paquetes</a>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <img src="https://i.postimg.cc/sD1V15q8/FUNDA1.jpg" alt="funda1" class="w-full h-44 object-cover rounded-md border border-neutral-700">
+      <img src="https://i.postimg.cc/zD2NmVvG/FUNDA2.jpg" alt="funda2" class="w-full h-44 object-cover rounded-md border border-neutral-700">
+      <img src="https://i.postimg.cc/ncV1mhGP/CRISTAL.jpg" alt="cristal" class="w-full h-44 object-cover rounded-md border border-neutral-700">
+      <img src="https://i.postimg.cc/V6pcCV3D/FUNDA7.jpg" alt="funda7" class="w-full h-44 object-cover rounded-md border border-neutral-700">
+    </div>
+  </section>
+
+  <!-- FILTROS -->
+  <section class="mb-6 flex gap-3 justify-center">
+    <button class="filter-btn active-filter px-4 py-2 rounded font-semibold" data-cat="all">Todos</button>
+    <button class="filter-btn px-4 py-2 rounded font-semibold" data-cat="fundas">Fundas</button>
+    <button class="filter-btn px-4 py-2 rounded font-semibold" data-cat="magsafe">MagSafe</button>
+    <button class="filter-btn px-4 py-2 rounded font-semibold" data-cat="cristales">Cristales</button>
+  </section>
+
+  <!-- PRODUCTOS -->
+  <section id="productos" class="mb-12">
+    <h3 class="text-2xl font-bold mb-4">Productos</h3>
+    <div id="productsGrid" class="grid sm:grid-cols-2 md:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- PAQUETES -->
+  <section id="paquetes" class="mb-12">
+    <h3 class="text-2xl font-bold mb-4">Promociones AirPods</h3>
+    <div id="promosGrid" class="grid sm:grid-cols-2 md:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- PEDIDOS -->
+  <section id="pedidos" class="mb-12">
+    <h3 class="text-2xl font-bold mb-4">Pedidos (panel)</h3>
+    <p class="text-neutral-400">Pedidos recientes se actualizarán automáticamente:</p>
+    <div id="whatsappDisplay" class="mt-3"></div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contacto" class="mb-12">
+    <h3 class="text-2xl font-bold mb-4">Contacto</h3>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="p-4 rounded-md glass border border-neutral-800">
+        <h4 class="font-semibold mb-2">Formulario rápido</h4>
+        <label class="text-xs text-neutral-400">Nombre</label>
+        <input id="customerName" class="w-full mt-1 mb-2 p-2 rounded bg-transparent border border-neutral-700" placeholder="Tu nombre">
+        <label class="text-xs text-neutral-400">WhatsApp</label>
+        <input id="customerPhone" class="w-full mt-1 mb-2 p-2 rounded bg-transparent border border-neutral-700" placeholder="55XXXXXXXX">
+        <label class="text-xs text-neutral-400">Dirección / Nota</label>
+        <textarea id="customerNote" class="w-full mt-1 p-2 rounded bg-transparent border border-neutral-700" placeholder="Colonia, calle, referencia..."></textarea>
+      </div>
+      <div class="p-4 rounded-md glass border border-neutral-800">
+        <h4 class="font-semibold mb-2">Cómo trabajamos</h4>
+        <ol class="list-decimal list-inside text-neutral-300 text-sm">
+          <li>Selecciona producto(s) o paquete(s) → Agregar al carrito.</li>
+          <li>Revisa tu carrito y elimina con la X si te equivocaste.</li>
+          <li>Llena tus datos y presiona <strong>Enviar por WhatsApp</strong>.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- CARRITO -->
+<aside id="cartSidebar" class="fixed right-4 top-20 w-80 bg-neutral-900 border border-neutral-800 rounded-md shadow-lg p-4 hidden z-50">
+  <h4 class="font-bold text-lg mb-2">Carrito</h4>
+  <div id="cartItems" class="flex flex-col gap-2 max-h-96 overflow-y-auto"></div>
+  <div class="mt-3 flex justify-between items-center font-semibold">
+    <span>Total:</span>
+    <span id="cartTotal">$0</span>
+  </div>
+  <button id="checkoutBtn" class="mt-3 w-full bg-lime-500 text-neutral-900 font-bold py-2 rounded">Enviar por WhatsApp</button>
+</aside>
+
+<!-- BOTON WHATSAPP FLOTANTE -->
+<a href="https://wa.me/6671916387" target="_blank" class="fixed bottom-6 right-6 bg-lime-500 p-4 rounded-full shadow-lg text-neutral-900 text-xl z-50 hover:scale-110 transition-transform">💬</a>
+
+<!-- TICKET -->
+<div id="ticketOverlay">
+  <div id="ticket">
+    <span id="ticketClose">&times;</span>
+    <div id="ticketContent"></div>
+  </div>
+</div>
+
+<script type="module">
+const products=[
+{id:1,name:"Funda 1",category:"fundas",price:85,images:["https://i.postimg.cc/sD1V15q8/FUNDA1.jpg"]},
+{id:2,name:"Funda 2",category:"fundas",price:90,images:["https://i.postimg.cc/zD2NmVvG/FUNDA2.jpg"]},
+{id:3,name:"Funda 3",category:"fundas",price:95,images:["https://i.postimg.cc/D00KJKjF/FUNDA3.jpg"]},
+{id:4,name:"Funda 4",category:"fundas",price:100,images:["https://i.postimg.cc/mgx0RMsQ/FUNDA4.jpg"]},
+{id:5,name:"Funda 5",category:"fundas",price:105,images:["https://i.postimg.cc/wMCbqKn2/FUNDA5.jpg"]},
+{id:6,name:"Funda 6",category:"fundas",price:110,images:["https://i.postimg.cc/htBcsNhy/FUNDA6.jpg"]},
+{id:7,name:"Funda 7",category:"fundas",price:115,images:["https://i.postimg.cc/V6pcCV3D/FUNDA7.jpg"]},
+{id:8,name:"MagSafe Transparente",category:"magsafe",price:50,images:["https://i.postimg.cc/XqSz36MS/MAGSAFE.jpg"]},
+{id:9,name:"Cristal 9D",category:"cristales",price:12,images:["https://i.postimg.cc/ncV1mhGP/CRISTAL.jpg"]}
+];
+
+const promos=[
+{id:1,name:"AirPods Pro 2 Gen",details:"Alta calidad ‼\nOEM ✅\nCancelación de ruido ✅\n‼Promociones‼",images:["https://i.postimg.cc/QdwVjfMq/AIRPODS-2.jpg"],options:[
+  {name:"6 pz", price:1800},{name:"8 pz", price:2450},{name:"10 pz", price:2950}
+]},
+{id:2,name:"Paquete 1",details:"20 piezas (Fundas) x $1,700 MXN",images:["https://i.postimg.cc/sD1V15q8/FUNDA1.jpg"], price:1700},
+{id:3,name:"Paquete 2",details:"50 piezas (Fundas) x $4,050 MXN",images:["https://i.postimg.cc/zD2NmVvG/FUNDA2.jpg"], price:4050},
+{id:4,name:"Paquete 3",details:"20 fundas + 3 AirPods Pro 2 Gen x $2,650 envío gratis",images:["https://i.postimg.cc/QdwVjfMq/AIRPODS-2.jpg","https://i.postimg.cc/sD1V15q8/FUNDA1.jpg"], price:2650},
+{id:5,name:"Paquete 4",details:"15 Fundas 3D + 15 Fundas MagSafe x $2,200",images:["https://i.postimg.cc/V6pcCV3D/FUNDA7.jpg"], price:2200},
+{id:6,name:"Paquete 5",details:"15 Fundas 3D + 5 AirPods Pro 2 x $2,775",images:["https://i.postimg.cc/QdwVjfMq/AIRPODS-2.jpg","https://i.postimg.cc/V6pcCV3D/FUNDA7.jpg"], price:2775},
+{id:7,name:"Paquete 6",details:"20 Fundas 3D + 10 Fundas MagSafe + 50 Cristales 9D x $2,800",images:["https://i.postimg.cc/V6pcCV3D/FUNDA7.jpg","https://i.postimg.cc/ncV1mhGP/CRISTAL.jpg"], price:2800}
+];
+
+let cart=[];
+const cartItems=document.getElementById("cartItems");
+const cartTotal=document.getElementById("cartTotal");
+const cartCount=document.getElementById("cartCount");
+const cartSidebar=document.getElementById("cartSidebar");
+
+function updateCart(){
+  cartItems.innerHTML="";
+  let total=0;
+  cart.forEach(item=>{
+    const subtotal=item.price*item.quantity;
+    total+=subtotal;
+    const div=document.createElement("div");
+    div.className="flex justify-between items-center bg-neutral-800 p-2 rounded";
+    div.innerHTML=`
+      <div>
+        <span>${item.name}</span>
+        <input type="number" min="1" value="${item.quantity}" class="w-12 text-black ml-2 px-1 rounded">
+        <span class="ml-1">$${subtotal}</span>
+      </div>
+      <button class="removeItem font-bold">X</button>
+    `;
+    div.querySelector(".removeItem").addEventListener("click",()=>{
+      cart=cart.filter(i=>i.id!==item.id);
+      updateCart();
+    });
+    div.querySelector("input").addEventListener("change",(e)=>{
+      const q=parseInt(e.target.value)||1;
+      item.quantity=q;
+      updateCart();
+    });
+    cartItems.appendChild(div);
+  });
+  cartTotal.textContent=`$${total}`;
+  cartCount.textContent=cart.reduce((a,b)=>a+b.quantity,0);
+}
+
+function renderProducts(filter="all"){
+  const productsGrid=document.getElementById("productsGrid");
+  productsGrid.innerHTML="";
+  const filtered=filter==="all"?products:products.filter(p=>p.category===filter);
+  filtered.forEach(p=>{
+    const card=document.createElement("div");
+    card.className="bg-neutral-800 p-3 rounded-md shadow hover:scale-105 transition";
+    card.innerHTML=`
+      <img src="${p.images[0]}" class="product-img mb-2" alt="${p.name}">
+      <h4 class="font-semibold">${p.name}</h4>
+      <p class="text-sm text-neutral-400">$${p.price}</p>
+      <button class="addBtn mt-2 w-full bg-lime-500 text-neutral-900 py-1 rounded font-bold">Agregar</button>
+    `;
+    productsGrid.appendChild(card);
+    card.querySelector(".addBtn").addEventListener("click",()=>{
+      const existing=cart.find(i=>i.name===p.name);
+      if(existing) existing.quantity++;
+      else cart.push({id:Date.now(),name:p.name,price:p.price,quantity:1});
+      updateCart();
+    });
+  });
+}
+
+function renderPromos(){
+  const promosGrid=document.getElementById("promosGrid");
+  promosGrid.innerHTML="";
+  promos.forEach(p=>{
+    const card=document.createElement("div");
+    card.className="bg-neutral-800 p-3 rounded-md shadow hover:scale-105 transition";
+    if(p.name==="AirPods Pro 2 Gen"){
+      card.innerHTML=`
+        <img src="${p.images[0]}" class="package-img mb-2" alt="${p.name}">
+        <h4 class="font-semibold mb-1">${p.name}</h4>
+        <div class="text-sm text-neutral-400 mb-2">${p.details.replace(/\n/g,"<br>")}</div>
+        <div class="flex flex-col gap-2"></div>
+      `;
+      const container=card.querySelector("div.flex.flex-col");
+      p.options.forEach(opt=>{
+        const btn=document.createElement("button");
+        btn.className="px-3 py-1 bg-lime-500 text-neutral-900 rounded font-bold";
+        btn.textContent=`Agregar ${opt.name} $${opt.price}`;
+        btn.addEventListener("click",()=>{
+          cart.push({id:Date.now(),name:`${p.name} - ${opt.name}`,price:opt.price,quantity:1});
+          updateCart();
+        });
+        container.appendChild(btn);
+      });
+    } else {
+      card.innerHTML=`
+        <img src="${p.images[0]}" class="package-img mb-2" alt="${p.name}">
+        <h4 class="font-semibold mb-1">${p.name}</h4>
+        <div class="text-sm text-neutral-400 mb-2">${p.details}</div>
+        <button class="addBtn w-full bg-lime-500 text-neutral-900 py-1 rounded font-bold">Agregar</button>
+      `;
+      card.querySelector(".addBtn").addEventListener("click",()=>{
+        cart.push({id:Date.now(),name:p.name,price:p.price,quantity:1});
+        updateCart();
+      });
+    }
+    promosGrid.appendChild(card);
+  });
+}
+
+document.querySelectorAll(".filter-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active-filter"));
+    btn.classList.add("active-filter");
+    renderProducts(btn.dataset.cat);
+  });
+});
+
+document.getElementById("cartToggle").addEventListener("click",()=>cartSidebar.classList.toggle("hidden"));
+
+renderProducts();
+renderPromos();
+
+// CHECKOUT + TICKET
+document.getElementById("checkoutBtn").addEventListener("click",()=>{
+  const name=document.getElementById("customerName").value.trim();
+  const phone=document.getElementById("customerPhone").value.trim();
+  const note=document.getElementById("customerNote").value.trim();
+  if(cart.length===0){alert("Agrega productos al carrito"); return;}
+  if(!name || !phone){alert("Ingresa tu nombre y WhatsApp"); return;}
+
+  let message=`*Pedido VG Fundas CLN*\nCliente: ${name}\nWhatsApp: ${phone}\n\nProductos:\n`;
+  cart.forEach(item=>{
+    message+=`- ${item.name} x${item.quantity} = $${item.price*item.quantity}\n`;
+  });
+  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+message += `\nTotal: $${total}\n`;
+
+  if(note) message+=`Nota: ${note}\n`;
+
+  // Abrir WhatsApp
+  const url=`https://wa.me/526671916387?text=${encodeURIComponent(message)}`;
+  window.open(url,"_blank");
+
+  // Mostrar ticket en pantalla
+  const ticketOverlay=document.getElementById("ticketOverlay");
+  const ticketContent=document.getElementById("ticketContent");
+  ticketContent.innerHTML=message.replace(/\n/g,"<br>");
+  ticketOverlay.style.display="flex";
+
+  // Limpiar carrito
+  cart=[];
+  updateCart();
+});
+
+// Cerrar ticket
+document.getElementById("ticketClose").addEventListener("click",()=>{
+  document.getElementById("ticketOverlay").style.display="none";
+});
+</script>
+
+</body>
+</html>
